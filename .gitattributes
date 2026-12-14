@@ -1,0 +1,10 @@
+# 统一用 LF，避免 Windows 上 CRLF 混入导致 diff 噪音
+* text=auto eol=lf
+
+*.py      text eol=lf
+*.pyw     text eol=lf
+*.md      text eol=lf
+*.plist   text eol=lf
+*.example text eol=lf
+.gitignore text eol=lf
+LICENSE   text eol=lf

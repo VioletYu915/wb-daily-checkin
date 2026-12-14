@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  macOS launchd 配置：每天 00:05 运行一次签到
+
+  安装：
+    1. 把下面三处占位改成你的实际路径（project 目录 / python3 / 日志路径）
+    2. cp com.example.workbuddy-checkin.plist ~/Library/LaunchAgents/
+    3. launchctl load ~/Library/LaunchAgents/com.example.workbuddy-checkin.plist
+    4. 立即测试一次：launchctl start com.example.workbuddy-checkin
+    5. 看日志：tail -f ~/Library/Logs/workbuddy-checkin.log
+
+  卸载：
+    launchctl unload ~/Library/LaunchAgents/com.example.workbuddy-checkin.plist
+    rm ~/Library/LaunchAgents/com.example.workbuddy-checkin.plist
+
+  说明：
+    - StartCalendarInterval 在机器休眠时会跳过；唤醒后由 launchd 在下次机会补跑
+    - 若要求「错过必补」，可再加一个 RunAtLoad（登录即跑一次）
+    - python3 路径用 `which python3` 查，不要用 /usr/bin/python3（系统自带版本可能低于 3.10）
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.workbuddy-checkin</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/python3</string>
+        <string>/Users/YOURNAME/Tools/workbuddy-daily-checkin/wb_daily_checkin.py</string>
+        <string>--retry</string>
+        <string>2</string>
+        <string>--retry-delay</string>
+        <string>600</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/YOURNAME/Tools/workbuddy-daily-checkin</string>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>0</integer>
+        <key>Minute</key>
+        <integer>5</integer>
+    </dict>
+
+    <!-- 登录时也跑一次，等于 Windows 启动项那条通道 -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/YOURNAME/Library/Logs/workbuddy-checkin.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/YOURNAME/Library/Logs/workbuddy-checkin.err.log</string>
+
+    <!-- 失败不无限重拉；签到本身由脚本内部重试 -->
+    <key>KeepAlive</key>
+    <false/>
+</dict>
+</plist>
