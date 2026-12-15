@@ -53,7 +53,7 @@ One SMS login  →  server returns plaintext AT/RT  →  stored in tokens.json
 Requires **Python 3.10+**.
 
 ```bash
-git clone <this-repo> wb-daily-checkin
+git clone https://github.com/VioletYu915/wb-daily-checkin.git
 cd wb-daily-checkin
 
 python wb_login.py                    # interactive: phone → SMS code

@@ -58,7 +58,7 @@
 ### 2. 拿到代码
 
 ```bash
-git clone <本仓库地址> wb-daily-checkin
+git clone https://github.com/VioletYu915/wb-daily-checkin.git
 cd wb-daily-checkin
 ```
 
