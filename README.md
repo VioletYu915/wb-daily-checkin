@@ -58,8 +58,8 @@
 ### 2. 拿到代码
 
 ```bash
-git clone <本仓库地址> workbuddy-daily-checkin
-cd workbuddy-daily-checkin
+git clone <本仓库地址> wb-daily-checkin
+cd wb-daily-checkin
 ```
 
 ### 3. 登录一次

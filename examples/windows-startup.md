@@ -15,7 +15,7 @@
 
 ### 1. 部署文件
 
-假设主脚本在 `C:\Tools\workbuddy-daily-checkin`：
+假设主脚本在 `C:\Tools\wb-daily-checkin`：
 
 1. 把整个项目放在该目录
 2. 打开启动文件夹：`Win + R` → 输入 `shell:startup` → 回车
@@ -23,7 +23,7 @@
 4. 在同目录新建 `workbuddy-home.txt`，内容写主脚本所在目录：
 
 ```
-C:\Tools\workbuddy-daily-checkin
+C:\Tools\wb-daily-checkin
 ```
 
 > 为什么需要 `workbuddy-home.txt`：启动器用 `Path(__file__).parent` 找脚本，复制到启动文件夹后这个路径就变成了启动文件夹本身。这个小文件让它可以回指项目目录。
@@ -39,7 +39,7 @@ python "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\WorkBuddyCheckin
 然后看日志：
 
 ```powershell
-Get-Content "C:\Tools\workbuddy-daily-checkin\logs\launcher.log" -Tail 2
+Get-Content "C:\Tools\wb-daily-checkin\logs\launcher.log" -Tail 2
 ```
 
 应该看到：
@@ -52,7 +52,7 @@ Get-Content "C:\Tools\workbuddy-daily-checkin\logs\launcher.log" -Tail 2
 ### 3. 注意
 
 - `.pyw` 后缀是「无控制台窗口」，不会闪黑框
-- 如果 `.pyw` 没有文件关联，改用快捷方式：目标填 `pythonw.exe`，参数填 `"C:\Tools\workbuddy-daily-checkin\startup_checkin.pyw"`，起始位置填项目目录
+- 如果 `.pyw` 没有文件关联，改用快捷方式：目标填 `pythonw.exe`，参数填 `"C:\Tools\wb-daily-checkin\startup_checkin.pyw"`，起始位置填项目目录
 - 被杀毒软件拦截时，把这个目录和 `pythonw.exe` 加入白名单
 
 ---
@@ -63,8 +63,8 @@ Get-Content "C:\Tools\workbuddy-daily-checkin\logs\launcher.log" -Tail 2
 
 ```powershell
 $exe    = 'C:\Python313\pythonw.exe'                          # 改成你的 pythonw.exe
-$script = 'C:\Tools\workbuddy-daily-checkin\wb_daily_checkin.py'
-$wd     = 'C:\Tools\workbuddy-daily-checkin'
+$script = 'C:\Tools\wb-daily-checkin\wb_daily_checkin.py'
+$wd     = 'C:\Tools\wb-daily-checkin'
 
 $act = New-ScheduledTaskAction -Execute $exe `
        -Argument ('"' + $script + '" --retry 2 --retry-delay 600') `
@@ -128,5 +128,5 @@ Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\workbudd
 Unregister-ScheduledTask -TaskName 'WorkBuddyCheckinDaily' -Confirm:$false
 
 # 删除凭据（等于退出登录）
-Remove-Item "C:\Tools\workbuddy-daily-checkin\tokens.json"
+Remove-Item "C:\Tools\wb-daily-checkin\tokens.json"
 ```

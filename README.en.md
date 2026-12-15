@@ -53,8 +53,8 @@ One SMS login  →  server returns plaintext AT/RT  →  stored in tokens.json
 Requires **Python 3.10+**.
 
 ```bash
-git clone <this-repo> workbuddy-daily-checkin
-cd workbuddy-daily-checkin
+git clone <this-repo> wb-daily-checkin
+cd wb-daily-checkin
 
 python wb_login.py                    # interactive: phone → SMS code
 python wb_daily_checkin.py --dry-run  # query only, no claim

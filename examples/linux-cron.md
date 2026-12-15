@@ -2,7 +2,7 @@
 
 Linux 下最省事的是 cron；如果机器经常休眠、希望「错过补跑」，用 systemd timer 更合适。
 
-路径按你的实际目录替换，下文假设项目在 `/opt/workbuddy-daily-checkin`。
+路径按你的实际目录替换，下文假设项目在 `/opt/wb-daily-checkin`。
 
 ---
 
@@ -15,7 +15,7 @@ crontab -e
 加入一行（每天 00:05）：
 
 ```cron
-5 0 * * * cd /opt/workbuddy-daily-checkin && /usr/bin/python3 wb_daily_checkin.py --retry 2 --retry-delay 600 >> logs/cron.log 2>&1
+5 0 * * * cd /opt/wb-daily-checkin && /usr/bin/python3 wb_daily_checkin.py --retry 2 --retry-delay 600 >> logs/cron.log 2>&1
 ```
 
 ### 注意
@@ -45,8 +45,8 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/Tools/workbuddy-daily-checkin
-ExecStart=/usr/bin/python3 %h/Tools/workbuddy-daily-checkin/wb_daily_checkin.py --retry 2 --retry-delay 600
+WorkingDirectory=%h/Tools/wb-daily-checkin
+ExecStart=/usr/bin/python3 %h/Tools/wb-daily-checkin/wb_daily_checkin.py --retry 2 --retry-delay 600
 # 退出码 2 是凭据问题，重试无意义，视为失败以便观察
 SuccessExitStatus=0
 TimeoutStartSec=40min
@@ -103,7 +103,7 @@ sudo loginctl enable-linger "$USER"
 凭据文件由脚本自己收敛到 `600`。确认一下：
 
 ```bash
-ls -l /opt/workbuddy-daily-checkin/tokens.json
+ls -l /opt/wb-daily-checkin/tokens.json
 # 期望：-rw------- 1 you you ... tokens.json
 ```
 

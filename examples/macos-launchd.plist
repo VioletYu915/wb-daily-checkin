@@ -27,7 +27,7 @@
     <key>ProgramArguments</key>
     <array>
         <string>/opt/homebrew/bin/python3</string>
-        <string>/Users/YOURNAME/Tools/workbuddy-daily-checkin/wb_daily_checkin.py</string>
+        <string>/Users/YOURNAME/Tools/wb-daily-checkin/wb_daily_checkin.py</string>
         <string>--retry</string>
         <string>2</string>
         <string>--retry-delay</string>
@@ -35,7 +35,7 @@
     </array>
 
     <key>WorkingDirectory</key>
-    <string>/Users/YOURNAME/Tools/workbuddy-daily-checkin</string>
+    <string>/Users/YOURNAME/Tools/wb-daily-checkin</string>
 
     <key>StartCalendarInterval</key>
     <dict>
