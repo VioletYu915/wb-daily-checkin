@@ -91,11 +91,13 @@ json.load(open(auth_file))["auth"]["lastRefreshTime"] / 1000
 ```
 1. 环境变量 WORKBUDDY_HOME
 2. 同目录存在 wb_daily_checkin.py  → 用同目录
-3. 同目录存在 workbuddy-home.txt   → 读里面的目录
+3. 用户配置目录的 home.txt         → 读里面的目录
+   Windows  %LOCALAPPDATA%\wb-daily-checkin\home.txt
+   其他     ~/.config/wb-daily-checkin/home.txt
 4. 都不满足 → 写日志说明
 ```
 
-这样副本放在启动文件夹也只需要多带一个小文本文件。
+**踩过的第二个坑**：最初把 `home.txt` 放进「启动」文件夹，让它进「同一个目录」被读到 —— 结果开机时 Windows 把这个 `.txt` 也当文档打开，每次都弹出记事本。**启动文件夹里只放 `.pyw`（或 `.lnk`），任何数据文件都别放那里。**
 
 ---
 
@@ -166,3 +168,19 @@ for line in open("logs/daily-checkin.log", encoding="utf-8"):
 ```
 
 然后看每天有没有「签到成功」，以及触发时间是准点还是补跑 —— 这能同时回答「有没有断签」和「补跑机制有没有真的生效」。
+
+---
+
+## 11. 启动文件夹里别放任何 `.txt`
+
+**现象**：每次开机都弹出一个记事本窗口，显示配置文件的内容。
+
+**真因**：Windows 的「启动」文件夹会在登录时**执行/打开里面所有文件**，不只是 exe。`.txt` 会被默认编辑器（记事本）打开，`.js`、`.html` 也会被对应的关联程序打开。
+
+**处理**：辅助数据一律放到用户配置目录，例如：
+
+```
+%LOCALAPPDATA%\wb-daily-checkin\home.txt
+```
+
+启动文件夹里只留真正需要被"执行"的东西。

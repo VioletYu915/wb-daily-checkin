@@ -20,13 +20,16 @@
 1. 把整个项目放在该目录
 2. 打开启动文件夹：`Win + R` → 输入 `shell:startup` → 回车
 3. 把 `startup_checkin.pyw` 复制进去，改名为 `WorkBuddyCheckin.pyw`
-4. 在同目录新建 `workbuddy-home.txt`，内容写主脚本所在目录：
+4. 在**用户配置目录**新建 `home.txt`，内容写主脚本所在目录（一行路径，不要放进启动文件夹）：
 
-```
-C:\Tools\wb-daily-checkin
+```powershell
+New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\wb-daily-checkin" | Out-Null
+Set-Content "$env:LOCALAPPDATA\wb-daily-checkin\home.txt" 'C:\Tools\wb-daily-checkin' -Encoding UTF8
 ```
 
-> 为什么需要 `workbuddy-home.txt`：启动器用 `Path(__file__).parent` 找脚本，复制到启动文件夹后这个路径就变成了启动文件夹本身。这个小文件让它可以回指项目目录。
+> 为什么需要 `home.txt`：启动器用 `Path(__file__).parent` 找脚本，复制到启动文件夹后这个路径就变成了启动文件夹本身。这个配置让它可以回指项目目录。
+>
+> **为什么不能放在启动文件夹**：Windows 会打开「启动」文件夹里的所有文件，`.txt` 会被记事本弹出来。所以数据文件一律放 `%LOCALAPPDATA%\wb-daily-checkin\`，启动文件夹只留 `.pyw`。
 
 ### 2. 验证
 
@@ -122,7 +125,7 @@ Get-ScheduledTask -TaskName 'WorkBuddyCheckinDaily' | Select-Object State
 ```powershell
 # 移除启动项
 Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\WorkBuddyCheckin.pyw"
-Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\workbuddy-home.txt"
+Remove-Item "$env:LOCALAPPDATA\wb-daily-checkin\home.txt"
 
 # 移除计划任务
 Unregister-ScheduledTask -TaskName 'WorkBuddyCheckinDaily' -Confirm:$false

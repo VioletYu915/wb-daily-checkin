@@ -1,0 +1,10 @@
+# home.txt 示例：告诉启动器主脚本在哪个目录
+#
+# 存放位置（绝对不能放启动文件夹 —— Windows 会把那里的 .txt 当文档打开）：
+#   Windows   %LOCALAPPDATA%\wb-daily-checkin\home.txt
+#   其他      ~/.config/wb-daily-checkin/home.txt
+#
+# 内容只需一行：主脚本所在目录的绝对路径，不要加引号。
+#
+# 示例：
+# C://Tools//wb-daily-checkin/n

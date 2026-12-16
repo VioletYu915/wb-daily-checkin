@@ -13,7 +13,7 @@
 | `tokens.json` | **极高** | 含 `accessToken` / `refreshToken` 明文，可代表你的账号 |
 | `login_pending.json` | 中 | 含完整手机号与发码时间，登录成功后自动删除 |
 | `logs/*.log` | 低 | 只有打码手机号、token 指纹、时间戳，无 token 本体 |
-| `workbuddy-home.txt` | 低 | 只含本地目录路径 |
+| `%LOCALAPPDATA%\wb-daily-checkin\home.txt` | 低 | 只含本地目录路径 |
 
 ---
 

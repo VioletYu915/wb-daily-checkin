@@ -1,4 +1,4 @@
-"""登录补签启动器（.pyw = Windows 下无控制台窗口）
+r"""登录补签启动器（.pyw = Windows 下无控制台窗口）
 
 用法：放到 Windows「启动」文件夹（shell:startup），每次登录后延迟若干秒静默跑一次签到，然后退出。
 不常驻、不留后台进程。
@@ -6,8 +6,14 @@
 路径解析顺序（因此放在启动文件夹里也能跑）：
   1. 环境变量 WORKBUDDY_HOME
   2. 同目录存在 wb_daily_checkin.py → 用同目录
-  3. 同目录存在 workbuddy-home.txt → 读其中的目录路径
+  3. 用户配置目录里的 home.txt：
+     Windows  %LOCALAPPDATA%\wb-daily-checkin\home.txt
+     其他     $XDG_CONFIG_HOME/wb-daily-checkin/home.txt（默认 ~/.config/...）
+     内容写主脚本所在目录（一行）
   4. 以上都不满足则写日志说明路径缺失
+
+⚠ 不要把 home.txt / 任何 .txt 放进「启动」文件夹 —— 系统会在开机时把它当文档打开。
+   配置必须放在 3. 说的用户配置目录里。
 
 解释器默认用当前解释器（Windows 下自动优先 pythonw.exe，避免黑框），
 也可用环境变量 WORKBUDDY_PYTHON 指定。
@@ -24,16 +30,24 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
+def config_home_file() -> Path:
+    """配置文件路径（不在启动文件夹里，避免开机被当文档打开）。"""
+    base = os.getenv("LOCALAPPDATA") or os.getenv("XDG_CONFIG_HOME")
+    if not base:
+        base = str(Path.home() / ".config")
+    return Path(base) / "wb-daily-checkin" / "home.txt"
+
+
 def resolve_base() -> Path:
     env = os.getenv("WORKBUDDY_HOME")
     if env and (Path(env) / "wb_daily_checkin.py").exists():
         return Path(env)
     if (HERE / "wb_daily_checkin.py").exists():
         return HERE
-    home_file = HERE / "workbuddy-home.txt"
+    home_file = config_home_file()
     if home_file.exists():
         try:
-            cand = Path(home_file.read_text(encoding="utf-8").strip())
+            cand = Path(home_file.read_text(encoding="utf-8-sig").strip())
             if (cand / "wb_daily_checkin.py").exists():
                 return cand
         except Exception:
