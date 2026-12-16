@@ -395,7 +395,8 @@ def run(args) -> int:
         return 0
 
     if args.dry_run:
-        record.update(success=True, message="dry-run: 仅查询，未领取")
+        record.update(success=True, points=0, streak=data.get("streak_days", 0),
+                      message="dry-run: 仅查询，未领取")
         log("dry-run: 仅查询，未领取")
         write_status(record)
         return 0

@@ -7,7 +7,7 @@ tokens.tmp
 login_pending.json
 last_checkin.json
 .refresh.lock
-workbuddy-home.txt
+home.txt
 
 # 日志（含账号打码信息与运行时间线）
 logs/
