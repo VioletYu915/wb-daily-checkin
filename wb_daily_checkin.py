@@ -262,7 +262,11 @@ class ApiError(Exception):
         self.status = status
         self.payload = payload
         self.kind = kind  # auth / transient / unknown
-        desc = payload if isinstance(payload, str) else payload.get("msg")
+        if isinstance(payload, dict):
+            desc = payload.get("msg")
+        else:
+            head = str(payload).strip().splitlines()
+            desc = head[0][:80] if head else ""
         super().__init__(f"HTTP {status} {desc}")
 
 
@@ -270,12 +274,15 @@ def call_api(at: str, path: str) -> dict:
     last_err: ApiError | None = None
     for base in BASE_CANDIDATES:
         status, payload = _post(base + path, api_headers(at))
+        # 网关的 401/403 可能是 HTML 而非 JSON，鉴权判定必须放在 payload 类型判断之前
+        if status in (401, 403):
+            raise ApiError(status, payload, "auth")
         if not isinstance(payload, dict):
             last_err = ApiError(status, payload, "unknown")
             continue
         code = payload.get("code")
         msg = str(payload.get("msg") or "")
-        if status in (401, 403) or str(code) in ("401", "40100"):
+        if str(code) in ("401", "40100"):
             raise ApiError(status, payload, "auth")
         if status == 404:
             last_err = ApiError(status, payload, "unknown")
@@ -409,6 +416,11 @@ def run(args) -> int:
             log(record["message"])
             write_status(record)
             return 3
+        if e.kind == "auth":
+            record["message"] = "签到鉴权失败，凭据已失效，需要重新登录（python wb_login.py）"
+            log(record["message"])
+            write_status(record)
+            return 2
         record["message"] = f"签到失败: {e}"
         log(record["message"])
         write_status(record)

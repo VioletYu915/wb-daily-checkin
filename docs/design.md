@@ -211,6 +211,10 @@ already = data.get("already_claimed") is True or any(
 | `code = 40901` | 任务暂不可领 | 视为不可重试 |
 | `code ∈ {0, 200}` | 成功 | 进入回读确认 |
 
+> **顺序很重要**：网关返回的 401 可能是 HTML（`<title>401 Authorization Required</title>`）而不是 JSON。
+> 必须先按 **HTTP 状态码** 判为 `auth`，再去判断响应体是不是 JSON —— 否则 401 会被误当成普通失败，
+> 既不触发续期，也不返回「需要重新登录」的退出码 2。
+
 域名候选（按顺序尝试，404 才换）：
 
 ```python
