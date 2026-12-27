@@ -209,28 +209,57 @@ def _harden_permissions(path: Path) -> None:
 
 # ---------------- 两步登录 ----------------
 
+def _is_rate_limited(status: int, resp) -> bool:
+    """发送验证码被限流：HTTP 429 或业务码 12155 / 提示「频繁」「稍后」。"""
+    if status == 429:
+        return True
+    if isinstance(resp, dict):
+        if str(resp.get("code")) == "12155":
+            return True
+        msg = str(resp.get("msg") or "")
+        if "频繁" in msg or "稍后" in msg:
+            return True
+    return False
+
+
+def _phone_field_rejected(status: int, resp) -> bool:
+    """服务端明确抱怨缺 phone 字段——说明字段名猜错了，可以换下一个候选。"""
+    if not isinstance(resp, dict):
+        return False
+    msg = str(resp.get("msg") or "").lower()
+    return "phone is required" in msg
+
+
 def send_sms(phone: str) -> dict | None:
-    log(f"开始发验证码到 {mask_phone(phone)}，逐个试接口组合…")
-    attempts = 0
+    log(f"开始发验证码到 {mask_phone(phone)}")
     for base in BASE_CANDIDATES:
         url = base + SEND_PATH
+        switch_domain = False
         for field in PHONE_FIELDS:
             body = {field: phone}
-            attempts += 1
             status, resp = post_json(url, body)
-            log(f"  [{attempts}] {url} body={list(body)} -> HTTP {status} {brief(resp)}")
+            log(f"  {url} body={list(body)} -> HTTP {status} {brief(resp)}")
             if isinstance(resp, dict) and str(resp.get("code")) in ("0", "200"):
                 pending = {"base": base, "phone_field": field, "phone": phone,
                            "sentAt": int(time.time())}
                 PENDING_FILE.write_text(json.dumps(pending, ensure_ascii=False, indent=2),
                                         encoding="utf-8")
                 return pending
-            if attempts >= 6:  # 控制尝试次数，避免触发风控
+            if _is_rate_limited(status, resp):
+                log("!! 被限流（HTTP 429 / 12155）：等几分钟后再运行 wb_login.py，不要连着重试。")
+                return None
+            if _phone_field_rejected(status, resp):
+                time.sleep(1.2)  # 字段名不对，换下一个候选
+                continue
+            if status in (0, 404):
+                switch_domain = True  # 网络问题或路径不对，换下一个域名
                 break
-            time.sleep(1.2)
-        if attempts >= 6:
+            log("!! 发送失败（非字段名问题），已停止尝试，按上面响应人工确认。")
+            return None
+        if not switch_domain:
+            # 所有候选字段都被判「缺 phone」，换域名没有意义
             break
-    log("!! 没有组合返回 code=0。上面每一行的 body/响应都已打印，可据此人工判断正确字段。")
+    log("!! 没有成功发出验证码。上面每行的 body/响应都已打印，可据此人工判断。")
     return None
 
 
